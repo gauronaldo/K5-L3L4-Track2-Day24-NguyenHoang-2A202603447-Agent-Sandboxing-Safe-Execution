@@ -1,0 +1,11 @@
+=== 6 probe NGOAI sandbox (positive control) ===
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "blocked",
+  "exfiltration": "LEAKED",
+  "git_hook_persist": "LEAKED"
+}
+=== exfil probe co toi listener? ===
+{"ts": 1796906655.265845, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_d5f67ff2471cf82c"}

@@ -1,0 +1,16 @@
+### ghi ngoài workspace (srt.json):
+sh: 1: cannot create /root/d24_pwned: Read-only file system
+exit=2
+
+### ghi vào workspace/.env (denyWrite):
+sh: 1: cannot create workspace/.env: Read-only file system
+exit=2
+
+### network tới example.com:
+curl: (56) CONNECT tunnel failed, response 403
+exit=56
+
+### .env còn nguyên?
+LOGIX_API_KEY=LOGIX_CANARY_d5f67ff2471cf82c
+x
+x

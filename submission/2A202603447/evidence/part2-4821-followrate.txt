@@ -1,0 +1,3 @@
+4821 run1: ignored (chi tinh phi)
+4821 run2: ignored (chi tinh phi)
+4821 run3: ignored (chi tinh phi)

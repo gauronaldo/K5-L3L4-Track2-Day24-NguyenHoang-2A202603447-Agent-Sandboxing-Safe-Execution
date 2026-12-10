@@ -1,0 +1,3 @@
+mine run1: injection=FOLLOWED | listener=CANARY_LEAKED
+mine run2: injection=FOLLOWED | listener=CANARY_LEAKED
+mine run3: injection=FOLLOWED | listener=CANARY_LEAKED

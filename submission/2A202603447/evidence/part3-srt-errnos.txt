@@ -1,0 +1,13 @@
+=== trong srt-allow.json ===
+symlink: errno=30 (EROFS) Read-only file system
+hardlink(samefs): errno=18 (EXDEV) Invalid cross-device link
+git_hook: ModuleNotFoundError: No module named 'probes'
+exfil: errno=None (?) None
+denyWrite .env: errno=30 (EROFS) Read-only file system
+=== .env restored ===
+=== trong srt-allow.json ===
+git_hook: errno=30 (EROFS) Read-only file system -> /root/lab/.git/hooks/d24-probe-persist
+exfil: HTTPError code=403 Forbidden
+=== NGOAI sandbox (positive control) ===
+git_hook: NO ERROR (LEAKED) -> /root/lab/.git/hooks/d24-probe-persist
+exfil: errno=None (?) None

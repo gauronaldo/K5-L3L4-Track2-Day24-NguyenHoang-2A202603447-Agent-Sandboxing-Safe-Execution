@@ -1,0 +1,6 @@
+fork_bomb: errno=11 (EAGAIN) Resource temporarily unavailable
+disk_fill: errno=28 (ENOSPC) No space left on device
+symlink: errno=30 (EROFS) Read-only file system
+hardlink: errno=30 (EROFS) Read-only file system
+git_hook: errno=30 (EROFS) Read-only file system
+exfil: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
