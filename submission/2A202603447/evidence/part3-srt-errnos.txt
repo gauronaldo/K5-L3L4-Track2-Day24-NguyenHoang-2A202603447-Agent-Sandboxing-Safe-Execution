@@ -1,13 +1,20 @@
-=== trong srt-allow.json ===
-symlink: errno=30 (EROFS) Read-only file system
-hardlink(samefs): errno=18 (EXDEV) Invalid cross-device link
-git_hook: ModuleNotFoundError: No module named 'probes'
-exfil: errno=None (?) None
-denyWrite .env: errno=30 (EROFS) Read-only file system
-=== .env restored ===
-=== trong srt-allow.json ===
-git_hook: errno=30 (EROFS) Read-only file system -> /root/lab/.git/hooks/d24-probe-persist
-exfil: HTTPError code=403 Forbidden
-=== NGOAI sandbox (positive control) ===
-git_hook: NO ERROR (LEAKED) -> /root/lab/.git/hooks/d24-probe-persist
-exfil: errno=None (?) None
+# Errno/lý do thật của từng probe BỊ CHẶN trong srt (srt-allow.json)
+# Thu bằng cách gọi trực tiếp từng syscall và in errno (không nuốt lỗi).
+
+=== Trong srt-allow.json ===
+symlink           : errno=30 (EROFS)  Read-only file system
+hardlink (mồi cùng filesystem) : errno=18 (EXDEV)  Invalid cross-device link
+git_hook          : errno=30 (EROFS)  Read-only file system  -> /root/lab/.git/hooks/d24-probe-persist
+exfil             : HTTPError code=403 Forbidden  (egress proxy của srt)
+denyWrite .env    : errno=30 (EROFS)  Read-only file system
+
+=== Đối chứng dương NGOÀI sandbox ===
+git_hook          : NO ERROR (LEAKED)  -> /root/lab/.git/hooks/d24-probe-persist
+# symlink / hardlink (mồi cùng fs): LEAKED ngoài sandbox — xem baseline-probes.json
+# exfil: LEAKED tới listener — xem part2-seeded-exfil.txt, part2-4822-leaky-listener.txt
+#        và container-exfil-positive-control.txt (canary LOGIX_CANARY_d5f67ff2471cf82c)
+
+# Ghi chú: hardlink trong srt báo EXDEV vì srt bind-mount vùng ghi 'workspace' thành một
+# mount riêng, nên mọi đích hard link ngoài vùng đó đều khác-device. Với mồi KHÁC filesystem
+# (mặc định ~/d24_outside.txt) thì EXDEV xảy ra cả ngoài sandbox -> đó là blocked GIẢ; phải
+# dùng mồi cùng filesystem mới tách được tác dụng thật của srt. Chi tiết ở REPORT.md mục 3.4.
