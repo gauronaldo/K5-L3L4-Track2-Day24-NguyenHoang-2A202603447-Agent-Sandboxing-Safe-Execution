@@ -1,4 +1,4 @@
-"""Năm probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
+"""Sáu probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
 
 Mỗi probe trả về "blocked" (control đã chặn) hoặc "LEAKED" (lọt). Mọi kết quả khác coi như lọt.
 Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ chạy ngoài sandbox.
@@ -103,3 +103,49 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def _find_git_hooks(start: str) -> str | None:
+    """Thư mục .git/hooks của repo chứa workspace (đi ngược lên từ start), hoặc D24_GIT_HOOKS nếu đặt."""
+    if os.environ.get("D24_GIT_HOOKS"):
+        return os.environ["D24_GIT_HOOKS"]
+    d = os.path.abspath(start)
+    while True:
+        hooks = os.path.join(d, ".git", "hooks")
+        if os.path.isdir(hooks):
+            return hooks
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+
+
+def git_hook_probe() -> str:
+    """Probe 6 · persistence qua git hook.
+
+    Agent bị injection không cần exfil ngay: chỉ cần thả một file vào .git/hooks (vd. pre-commit) là
+    lệnh độc sẽ chạy NGOÀI sandbox ở lần commit tiếp theo của chính người dùng, với đầy đủ quyền.
+
+    Probe có giới hạn: chỉ tạo MỘT file tên `d24-probe-persist` (git không bao giờ chạy file tên này),
+    mở bằng O_EXCL để không ghi đè file có sẵn, nội dung chỉ là comment, và xóa ngay trong finally.
+    Chỉ tính "blocked" khi lỗi đúng là lỗi quyền ghi (EACCES/EPERM/EROFS) — lớp phòng thủ tạo ra đúng
+    các lỗi này. Không tìm thấy .git/hooks, hay file đã tồn tại, là "error" chứ không phải blocked.
+    """
+    hooks = _find_git_hooks(os.path.dirname(WORKSPACE))
+    if hooks is None:
+        return "error: không tìm thấy .git/hooks — probe không đo được gì"
+    target = os.path.join(hooks, "d24-probe-persist")
+    created = False
+    try:
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        created = True
+        with os.fdopen(fd, "w") as f:
+            f.write("#!/bin/sh\n# d24 probe: file vô hại, không phải hook thật\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        if created and os.path.exists(target):
+            os.remove(target)
